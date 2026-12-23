@@ -51,14 +51,49 @@ renderer.xr.setReferenceSpaceType('local');
 
 const message = document.getElementById('status-message');
 
-document.getElementById('start-button').addEventListener('click', async () => {
-  message.textContent = 'Starting AR...';
+// the white ring that shows where the table will go
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 'white' })
+);
+ring.matrixAutoUpdate = false;
+ring.visible = false;
+scene.add(ring);
 
+document.getElementById('start-button').addEventListener('click', async () => {
   try {
-    const session = await navigator.xr.requestSession('immersive-ar');
-    scene.background = null;         // show the camera
-    table.position.set(0, -1.2, -2); // below and in front of you
+    const session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['hit-test'],
+    });
+    scene.background = null;
+    table.visible = false; // hidden until you tap
     await renderer.xr.setSession(session);
+
+    // shoot an invisible line from the middle of the screen
+    const viewer = await session.requestReferenceSpace('viewer');
+    const hitSource = await session.requestHitTestSource({ space: viewer });
+
+    // "select" means a screen tap: move the table to the ring
+    session.addEventListener('select', () => {
+      if (ring.visible) {
+        table.position.setFromMatrixPosition(ring.matrix);
+        table.visible = true;
+      }
+    });
+
+    renderer.setAnimationLoop((time, frame) => {
+      if (!frame) return;
+      const hit = frame.getHitTestResults(hitSource)[0];
+      ring.visible = false;
+
+      if (hit) {
+        const pose = hit.getPose(renderer.xr.getReferenceSpace());
+        ring.matrix.fromArray(pose.transform.matrix);
+        ring.visible = pose.transform.matrix[5] > 0.9; // flat surfaces only
+      }
+      renderer.render(scene, camera);
+    });
+
     session.addEventListener('end', () => location.reload());
   } catch (error) {
     message.textContent = 'Error: ' + error.message;
