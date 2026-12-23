@@ -1,6 +1,5 @@
 // Import Three.js core and OrbitControls directly from jsDelivr (pinned to v0.180.0).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
 
 // Create the root scene container with a solid white background.
 const scene = new THREE.Scene();
@@ -16,11 +15,6 @@ const renderer = new THREE.WebGLRenderer({ alpha: true }); // see-through backgr
 renderer.setSize(400, 300);
 document.body.appendChild(renderer.domElement);
 
-// Enable OrbitControls so the user can drag to rotate, scroll to zoom, and right-click to pan.
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.35, 0); // Orbit around the center of the table
-controls.enableDamping = true;   // Smooth inertia when dragging/releasing
-controls.update();
 
 // Group table parts so transforms applied to `table` affect the top and all legs together.
 const table = new THREE.Group();
@@ -48,25 +42,25 @@ for (const sx of [-1, 1]) {
   }
 }
 
-// Animation loop required so OrbitControls damping and camera updates render continuously.
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-}
 const mount = document.getElementById('table-preview') || document.body;
 mount.appendChild(renderer.domElement);
-animate();
-renderer.xr.enabled = true;                 // allow AR
-renderer.xr.setReferenceSpaceType('local'); // start measuring from the phone
+renderer.setAnimationLoop(() => renderer.render(scene, camera)); // draw every frame
+
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local');
+
+const message = document.getElementById('status-message');
 
 document.getElementById('start-button').addEventListener('click', async () => {
-  const session = await navigator.xr.requestSession('immersive-ar');
+  message.textContent = 'Starting AR...';
 
-  scene.background = null;          // remove white so the camera shows
-  table.position.set(0, -1.2, -2);  // 1.2 m below and 2 m ahead of you
-  await renderer.xr.setSession(session);
-
-  renderer.setAnimationLoop(() => renderer.render(scene, camera)); // redraw every frame
-  session.addEventListener('end', () => location.reload());
+  try {
+    const session = await navigator.xr.requestSession('immersive-ar');
+    scene.background = null;         // show the camera
+    table.position.set(0, -1.2, -2); // below and in front of you
+    await renderer.xr.setSession(session);
+    session.addEventListener('end', () => location.reload());
+  } catch (error) {
+    message.textContent = 'Error: ' + error.message;
+  }
 });
