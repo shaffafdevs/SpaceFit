@@ -61,7 +61,8 @@ const rotateButton = document.getElementById('rotate-button');
 const exitButton = document.getElementById('exit-button');
 
 // stop button taps from also moving the table
-controls.addEventListener('beforexrselect', (event) => event.preventDefault());
+rotateButton.addEventListener('beforexrselect', (event) => event.preventDefault());
+exitButton.addEventListener('beforexrselect', (event) => event.preventDefault());
 rotateButton.addEventListener('click', () => table.rotation.y += Math.PI / 4); // 45°
 button.addEventListener('click', async () => {
   button.disabled = true; // stops a second tap starting AR twice
