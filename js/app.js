@@ -1,15 +1,8 @@
-const mycox = document.getElementById('start-button')
-const myParagraph = document.getElementById('status-message')
+const message = document.getElementById('status-message');
 
-});
 async function checkArSupport() {
   const supported = navigator.xr && await navigator.xr.isSessionSupported('immersive-ar');
-
-  if (supported) {
-    myParagraph.textContent = 'AR is ready!';
-  } else {
-    myParagraph.textContent = 'AR is not available on this device.';
-  }
+  message.textContent = supported ? 'AR is ready!' : 'AR is not available on this device.';
 }
 
 checkArSupport();
