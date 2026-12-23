@@ -12,7 +12,7 @@ camera.position.set(1.4, 1.4, 1.8);
 camera.lookAt(0, 0.35, 0);
 
 // Create the WebGL renderer, fix output size to 400x300px, and append its <canvas>.
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ alpha: true }); // see-through background
 renderer.setSize(400, 300);
 document.body.appendChild(renderer.domElement);
 
