@@ -99,3 +99,4 @@ document.getElementById('start-button').addEventListener('click', async () => {
     message.textContent = 'Error: ' + error.message;
   }
 });
+document.getElementById('start-button').textContent = 'Start AR v2';
