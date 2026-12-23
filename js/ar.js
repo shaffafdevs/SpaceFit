@@ -57,3 +57,16 @@ function animate() {
 const mount = document.getElementById('table-preview') || document.body;
 mount.appendChild(renderer.domElement);
 animate();
+renderer.xr.enabled = true;                 // allow AR
+renderer.xr.setReferenceSpaceType('local'); // start measuring from the phone
+
+document.getElementById('start-button').addEventListener('click', async () => {
+  const session = await navigator.xr.requestSession('immersive-ar');
+
+  scene.background = null;          // remove white so the camera shows
+  table.position.set(0, -1.2, -2);  // 1.2 m below and 2 m ahead of you
+  await renderer.xr.setSession(session);
+
+  renderer.setAnimationLoop(() => renderer.render(scene, camera)); // redraw every frame
+  session.addEventListener('end', () => location.reload());
+});
