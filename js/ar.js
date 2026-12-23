@@ -34,6 +34,12 @@ addBox(0.05, 0.71, 0.05, 0.455, 0.355, 0.255, 'black');
 addBox(0.05, 0.71, 0.05, -0.455, 0.355, 0.255, 'black');
 addBox(0.05, 0.71, 0.05, 0.455, 0.355, -0.255, 'black');
 addBox(0.05, 0.71, 0.05, -0.455, 0.355, -0.255, 'black');
+const shadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.0, 0.6).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 'black', transparent: true, opacity: 0.25 })
+);
+shadow.position.y = 0.002; // just above the floor
+table.add(shadow);
 
 renderer.setAnimationLoop(() => renderer.render(scene, camera)); // preview
 
