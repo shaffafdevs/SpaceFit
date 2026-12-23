@@ -55,15 +55,25 @@ scene.add(ring);
 // 4. AR
 const button = document.getElementById('start-button');
 const status = document.getElementById('status-message');
-button.textContent = 'Start AR v3';
+button.textContent = 'Start AR v4';
+const controls = document.getElementById('ar-controls');
+const rotateButton = document.getElementById('rotate-button');
+const exitButton = document.getElementById('exit-button');
 
+// stop button taps from also moving the table
+controls.addEventListener('beforexrselect', (event) => event.preventDefault());
+rotateButton.addEventListener('click', () => table.rotation.y += Math.PI / 4); // 45°
 button.addEventListener('click', async () => {
   button.disabled = true; // stops a second tap starting AR twice
 
   try {
     const session = await navigator.xr.requestSession('immersive-ar', {
-      requiredFeatures: ['hit-test'],
-    });
+  requiredFeatures: ['hit-test'],
+  optionalFeatures: ['dom-overlay'], // lets HTML show over the camera
+  domOverlay: { root: controls },
+});
+controls.hidden = false;
+exitButton.onclick = () => session.end();
     session.addEventListener('end', () => location.reload());
     scene.background = null;
     table.visible = false;
