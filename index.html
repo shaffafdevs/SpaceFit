@@ -1,37 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpaceFit AR</title>
-    <link rel="stylesheet" href="css/style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpaceFit AR</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <h1>SpaceFit AR</h1>
-    <p>See how a study table fits inside your room</p>
-    <button id="start-button">Start AR</button>
-    <p id="status-message"></p>
-    <div id="ar-controls" hidden>
-  <div class="ar-buttons">
-    <button id="rotate-button">Rotate</button>
-    <button id="exit-button">Exit AR</button>
-  </div>
-</div>
-    <script src="js/app.js"></script>
-    <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-    }
-  }
-</script>
-    <script type="module" src="js/ar.js"></script>
-    <div id="table-preview"></div>
-<div id="table-preview"></div>
-<script src="js/app.js" defer></script>
-<script type="module" src="js/ar.js?v=5"></script>
+  <h1>SpaceFit AR</h1>
+  <p>See how a study table fits inside your room</p>
+  <button id="start-button">Start AR</button>
+  <p id="status-message"></p>
 
+  <!-- shown only during AR -->
+  <div id="ar-controls" hidden>
+    <div class="ar-buttons">
+      <button id="rotate-button">Rotate</button>
+      <button id="exit-button">Exit AR</button>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script type="module" src="js/ar.js?v=6"></script>
 </body>
 </html>
