@@ -106,19 +106,57 @@ exitButton.onclick = () => session.end();
     status.textContent = 'Error: ' + error.message;
   }
 });
+// group the table parts so we can hide them together
+const tableParts = new THREE.Group();
+tableParts.add(...table.children);
+table.add(tableParts);
+
+const sun = new THREE.DirectionalLight('white', 1.5);
+sun.position.set(1, 3, 2);
+scene.add(sun);
+
+let chair; // empty until the download finishes
+new GLTFLoader().load(
+  'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb',
+  (file) => {
+    chair = file.scene;
+    table.add(chair);
+    showItem();
+  }
+);
+
+// real sizes in cm
+const SIZES = {
+  table: { width: 100, depth: 60, height: 75 },
+  chair: { width: 83, depth: 57, height: 69 },
+};
+
+const itemSelect = document.getElementById('item-select');
 const widthInput = document.getElementById('width-input');
 const depthInput = document.getElementById('depth-input');
 const heightInput = document.getElementById('height-input');
 
-function resizeTable() {
-  // scale = wanted size ÷ original size (x, y, z)
+function resizeItem() {
+  const size = SIZES[itemSelect.value];
   table.scale.set(
-    (widthInput.value || 100) / 100,
-    (heightInput.value || 75) / 75,
-    (depthInput.value || 60) / 60
+    (widthInput.value || size.width) / size.width,
+    (heightInput.value || size.height) / size.height,
+    (depthInput.value || size.depth) / size.depth
   );
 }
 
-widthInput.addEventListener('input', resizeTable);
-depthInput.addEventListener('input', resizeTable);
-heightInput.addEventListener('input', resizeTable);
+function showItem() {
+  const size = SIZES[itemSelect.value];
+  widthInput.value = size.width;
+  depthInput.value = size.depth;
+  heightInput.value = size.height;
+  tableParts.visible = itemSelect.value === 'table';
+  if (chair) chair.visible = itemSelect.value === 'chair';
+  resizeItem();
+}
+
+itemSelect.addEventListener('change', showItem);
+widthInput.addEventListener('input', resizeItem);
+depthInput.addEventListener('input', resizeItem);
+heightInput.addEventListener('input', resizeItem);
+showItem();
