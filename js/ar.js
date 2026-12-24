@@ -34,12 +34,7 @@ addBox(0.05, 0.71, 0.05, 0.455, 0.355, 0.255, 'black');
 addBox(0.05, 0.71, 0.05, -0.455, 0.355, 0.255, 'black');
 addBox(0.05, 0.71, 0.05, 0.455, 0.355, -0.255, 'black');
 addBox(0.05, 0.71, 0.05, -0.455, 0.355, -0.255, 'black');
-const shadow = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.0, 0.6).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: 'black', transparent: true, opacity: 0.25 })
-);
-shadow.position.y = 0.002; // just above the floor
-table.add(shadow);
+
 
 renderer.setAnimationLoop(() => renderer.render(scene, camera)); // preview
 
@@ -160,3 +155,21 @@ widthInput.addEventListener('input', resizeItem);
 depthInput.addEventListener('input', resizeItem);
 heightInput.addEventListener('input', resizeItem);
 showItem();
+renderer.shadowMap.enabled = true;
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 });
+table.add(sun, sun.target); // the light travels with the furniture
+
+// an invisible floor that shows only shadows
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2),
+  new THREE.ShadowMaterial({ opacity: 0.35 })
+);
+floor.receiveShadow = true;
+table.add(floor);
+
+function castShadows(object) {
+  object.traverse((part) => { if (part.isMesh) part.castShadow = true; });
+}
+castShadows(tableParts);
