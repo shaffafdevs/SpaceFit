@@ -13,3 +13,13 @@ async function checkArSupport() {
 }
 
 checkArSupport();
+const homeScreen = document.getElementById('home-screen');
+const setupScreen = document.getElementById('setup-screen');
+
+function showSetup(show) {
+  homeScreen.hidden = show;
+  setupScreen.hidden = !show;
+}
+
+document.getElementById('next-button').addEventListener('click', () => showSetup(true));
+document.getElementById('back-button').addEventListener('click', () => showSetup(false));
