@@ -12,7 +12,7 @@ const renderer = new THREE.WebGLRenderer({ alpha: true });
 renderer.setSize(400, 300);
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local');
-document.body.appendChild(renderer.domElement);
+document.getElementById('preview').appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight('white', 'gray', 2.5));
 
