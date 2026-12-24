@@ -106,3 +106,19 @@ exitButton.onclick = () => session.end();
     status.textContent = 'Error: ' + error.message;
   }
 });
+const widthInput = document.getElementById('width-input');
+const depthInput = document.getElementById('depth-input');
+const heightInput = document.getElementById('height-input');
+
+function resizeTable() {
+  // scale = wanted size ÷ original size (x, y, z)
+  table.scale.set(
+    (widthInput.value || 100) / 100,
+    (heightInput.value || 75) / 75,
+    (depthInput.value || 60) / 60
+  );
+}
+
+widthInput.addEventListener('input', resizeTable);
+depthInput.addEventListener('input', resizeTable);
+heightInput.addEventListener('input', resizeTable);
