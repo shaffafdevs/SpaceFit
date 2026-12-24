@@ -24,3 +24,7 @@ button {
   left: 0;
   right: 0;
 }
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
