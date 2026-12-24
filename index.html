@@ -7,23 +7,30 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="home-screen">
   <h1>SpaceFit AR</h1>
-  <p>See how a study table fits inside your room</p>
+  <p>See how furniture fits inside your room</p>
+  <button id="next-button">Get started</button>
+</div>
+
+<div id="setup-screen" hidden>
+  <button id="back-button">← Back</button>
+  <h2>Choose your furniture</h2>
   <p>
-  <select id="item-select">
-    <option value="table">Study table</option>
-    <option value="chair">Chair</option>
-  </select>
-</p>
+    <select id="item-select">
+      <option value="table">Study table</option>
+      <option value="chair">Chair</option>
+    </select>
+  </p>
+  <div id="preview"></div>
   <p>
-  Width <input id="width-input" type="number" value="100" min="20" max="300"> cm<br>
-  Depth <input id="depth-input" type="number" value="60" min="20" max="300"> cm<br>
-  Height <input id="height-input" type="number" value="75" min="20" max="300"> cm
-</p>
+    Width <input id="width-input" type="number" value="100" min="20" max="300"> cm<br>
+    Depth <input id="depth-input" type="number" value="60" min="20" max="300"> cm<br>
+    Height <input id="height-input" type="number" value="75" min="20" max="300"> cm
+  </p>
   <button id="start-button">Start AR</button>
   <p id="status-message"></p>
-
-  <!-- shown only during AR -->
+</div>
   <div id="ar-controls" hidden>
     <div class="ar-buttons">
       <button id="rotate-button">Rotate</button>
@@ -39,6 +46,6 @@
   }
 }
 </script>
-<script type="module" src="js/ar.js?v=9"></script>
+<script type="module" src="js/ar.js?v=10"></script>
 </body>
 </html>
