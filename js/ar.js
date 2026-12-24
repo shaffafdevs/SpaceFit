@@ -115,6 +115,7 @@ new GLTFLoader().load(
   'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb',
   (file) => {
     chair = file.scene;
+    castShadows(chair);
     table.add(chair);
     showItem();
   }
