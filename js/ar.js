@@ -81,6 +81,7 @@ exitButton.onclick = () => session.end();
     session.addEventListener('select', () => {
       if (ring.visible) {
         table.position.setFromMatrixPosition(ring.matrix);
+        lightAt(table.position);
         table.visible = true;
       }
     });
@@ -149,7 +150,7 @@ function resizeItem() {
     (depthInput.value || size.depth) / size.depth
   );
 }
-
+const models = {}; // extra downloaded furniture
 function showItem() {
   const size = SIZES[itemSelect.value];
   widthInput.value = size.width;
@@ -157,6 +158,7 @@ function showItem() {
   heightInput.value = size.height;
   tableParts.visible = itemSelect.value === 'table';
   if (chair) chair.visible = itemSelect.value === 'chair';
+  for (const name in models) models[name].visible = itemSelect.value === name;
   resizeItem();
 }
 
@@ -183,3 +185,46 @@ function castShadows(object) {
   object.traverse((part) => { if (part.isMesh) part.castShadow = true; });
 }
 castShadows(tableParts);
+// one shared floor and light, so every item gets a shadow
+floor.geometry = new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2);
+scene.add(floor, sun, sun.target);
+sun.shadow.camera.updateProjectionMatrix();
+
+function lightAt(position) {
+  floor.position.copy(position);
+  sun.position.copy(position).add(new THREE.Vector3(1, 3, 2));
+  sun.target.position.copy(position);
+}
+
+const keepButton = document.getElementById('keep-button');
+const switchButton = document.getElementById('switch-button');
+keepButton.addEventListener('beforexrselect', (event) => event.preventDefault());
+switchButton.addEventListener('beforexrselect', (event) => event.preventDefault());
+
+// Keep: leave a copy here, then place another
+keepButton.addEventListener('click', () => {
+  if (!table.visible) return;
+  scene.add(table.clone());
+  table.visible = false;
+});
+
+switchButton.addEventListener('click', () => {
+  const names = Object.keys(SIZES);
+itemSelect.value = names[(names.indexOf(itemSelect.value) + 1) % names.length];
+  showItem();
+});
+function addModel(name, folder, width, depth, height) {
+  SIZES[name] = { width, depth, height };
+  const url = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/'
+    + folder + '/glTF-Binary/' + folder + '.glb';
+
+  new GLTFLoader().load(url, (file) => {
+    models[name] = file.scene;
+    castShadows(file.scene);
+    table.add(file.scene);
+    showItem();
+  });
+}
+
+addModel('sofa', 'GlamVelvetSofa', 219, 103, 79);
+addModel('pouf', 'SpecularSilkPouf', 61, 61, 20);
