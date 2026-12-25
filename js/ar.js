@@ -65,7 +65,7 @@ button.addEventListener('click', async () => {
   try {
     const session = await navigator.xr.requestSession('immersive-ar', {
   requiredFeatures: ['hit-test'],
-  optionalFeatures: ['dom-overlay'], // lets HTML show over the camera
+  optionalFeatures: ['dom-overlay', 'plane-detection'],
   domOverlay: { root: controls },
 });
 controls.hidden = false;
@@ -87,6 +87,8 @@ exitButton.onclick = () => session.end();
 
     renderer.setAnimationLoop((time, frame) => {
       if (!frame) return;
+      const planes = frame.detectedPlanes;
+exitButton.textContent = planes ? 'Exit (planes: ' + planes.size + ')' : 'Exit (no plane support)';
       const hit = frame.getHitTestResults(hitSource)[0];
       ring.visible = false;
 
