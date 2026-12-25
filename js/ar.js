@@ -97,6 +97,10 @@ exitButton.textContent = planes ? 'Exit (planes: ' + planes.size + ')' : 'Exit (
         ring.matrix.fromArray(pose.transform.matrix);
         ring.visible = pose.transform.matrix[5] > 0.9; // flat surfaces only
       }
+      document.getElementById('ar-hint').textContent =
+  table.visible ? 'Tap to move it'
+  : ring.visible ? 'Tap to place it'
+  : '⏳ Looking for the floor... move your phone slowly';
       renderer.render(scene, camera);
     });
   } catch (error) {
@@ -117,10 +121,13 @@ new GLTFLoader().load(
   'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb',
   (file) => {
     chair = file.scene;
+    document.getElementById('loading-message').hidden = true;
     castShadows(chair);
     table.add(chair);
     showItem();
-  }
+  },
+  undefined,
+  () => { document.getElementById('loading-message').textContent = 'Chair could not load. Check your internet.'; }
 );
 
 // real sizes in cm
