@@ -135,6 +135,8 @@ new GLTFLoader().load(
 const SIZES = {
   table: { width: 100, depth: 60, height: 75 },
   chair: { width: 83, depth: 57, height: 69 },
+  sofa: { width: 219, depth: 103, height: 79 },
+pouf: { width: 61, depth: 61, height: 20 },
 };
 
 const itemSelect = document.getElementById('item-select');
