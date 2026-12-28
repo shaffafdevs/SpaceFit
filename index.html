@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpaceFit — Room planner and AR preview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,38 +15,43 @@
 
   <main>
     <section id="home-screen" class="welcome card">
-      <p class="eyebrow">Plan it. Check the fit. Preview in AR.</p>
       <h1>Make room for what matters.</h1>
       <p>Build a room layout, check furniture spacing, and open the existing WebXR preview when your device supports it.</p>
       <button id="next-button" class="primary">Start a room plan</button>
     </section>
 
     <section id="setup-screen" hidden>
-      <div class="planner-heading">
-        <div><p class="eyebrow">SpaceFit workspace</p><h1>Your room</h1></div>
-        <div class="toolbar">
-          <button id="undo-button" type="button" title="Undo">Undo</button>
-          <button id="redo-button" type="button" title="Redo">Redo</button>
-          <button id="export-button" class="primary" type="button">Export JSON</button>
-          <button id="import-button" type="button">Import JSON</button>
-          <input id="import-file" type="file" accept="application/json,.json" hidden>
-          <button id="share-button" type="button">Share plan</button>
-        </div>
-      </div>
-
-      <div class="workspace-grid">
-        <aside class="sidebar">
-          <section class="card form-card">
-            <h2>Room dimensions</h2>
-            <div class="field-grid">
-              <label>Width (cm)<input id="room-width-input" type="number" value="320" min="50" max="3000"></label>
-              <label>Depth (cm)<input id="room-depth-input" type="number" value="400" min="50" max="3000"></label>
-              <label>Height (cm)<input id="room-height-input" type="number" value="250" min="50" max="1000"></label>
+<nav class="tabs" aria-label="Sections"><label><input type="radio" name="view" id="v-plan" checked><span>Plan</span></label><label><input type="radio" name="view" id="v-furniture"><span>Furniture</span></label><label><input type="radio" name="view" id="v-room"><span>Room</span></label><label><input type="radio" name="view" id="v-share"><span>Save and share</span></label></nav>
+<div class="views">
+<section class="view" data-view="plan">
+<div class="view-head"><div><h1>Your plan</h1><p>Drag pieces to arrange them. Spacing checks appear under the drawing.</p></div><div class="button-row"><button id="undo-button" type="button" title="Undo">Undo</button><button id="redo-button" type="button" title="Redo">Redo</button></div></div>
+<div class="split plan-split"><section class="card plan-card">
+            <div class="plan-toolbar">
+              <div><h2>Room layout</h2><p id="plan-summary" class="helper"></p></div>
+              <div class="button-row">
+                <button id="view-2d-button" class="selected" type="button">2D plan</button>
+                <button id="view-3d-button" type="button">3D view</button>
+                <label class="compact-check"><input id="grid-snap" type="checkbox" checked> 10 cm grid</label>
+              </div>
             </div>
-            <p class="helper">Room origin is the floor centre. X and Z are on the floor; Y points up.</p>
+            <div id="plan-2d-wrap"><svg id="room-plan-svg" role="img" aria-label="Top-down room plan"></svg></div>
+            <div id="plan-3d-wrap" hidden><div id="plan-preview-3d"></div><p class="helper">3D plan preview uses simple solid shapes; product models remain in the AR preview below.</p></div>
+            <div id="spatial-findings" class="findings" aria-live="polite"></div>
           </section>
-
-          <section class="card form-card">
+<div class="stack"><section class="card layout-card">
+            <div class="plan-toolbar"><h2>Placed items</h2><div class="button-row"><button id="move-left" type="button">←</button><button id="move-up" type="button">↑</button><button id="move-down" type="button">↓</button><button id="move-right" type="button">→</button><button id="rotate-item" type="button">Rotate 15°</button><button id="group-items" type="button">Group selected</button><button id="ungroup-items" type="button">Ungroup</button><button id="wall-snap" type="button">Snap to wall</button><button id="remove-item" class="danger" type="button">Remove</button></div></div>
+            <ul id="placement-list" class="placement-list"></ul>
+          </section>
+<section class="card form-card">
+            <h2>Local layout helper</h2>
+            <label>Instruction<input id="assistant-command" type="text" placeholder="move selected left, rotate, or wall snap"></label>
+            <div class="button-row"><button id="run-command-button" type="button">Run command</button><button id="optimise-button" type="button">Suggest layout</button></div>
+            <p class="helper">Runs local geometry rules; no AI service or room-image analysis is connected.</p>
+          </section></div></div>
+</section>
+<section class="view" data-view="furniture">
+<div class="view-head"><div><h1>Furniture</h1><p>Pick a piece, set its size and finish, then preview it.</p></div></div>
+<div class="split"><section class="card form-card">
             <h2>Furniture catalogue</h2>
             <label>Piece<select id="item-select">
               <option value="table">Study table</option><option value="chair">Chair</option>
@@ -68,8 +74,30 @@
             <ul id="wishlist-list" class="compact-list"></ul>
             <p id="loading-message" class="helper">3D model preview loads when network access is available.</p>
           </section>
-
-          <section class="card form-card">
+<section class="card product-card">
+            <h2>Furniture preview and AR</h2>
+            <p id="catalog-note">Demo catalogue: existing sample furniture only. Pricing, availability and purchasing are not connected.</p>
+            <div id="preview"></div>
+            <button id="start-button" class="primary" type="button">Start AR preview</button>
+            <div id="ar-controls" hidden>
+              <p id="ar-hint">Point at the floor; tap the ring to place the selected item.</p>
+              <div class="ar-buttons"><button id="keep-button" type="button">Keep</button><button id="switch-button" type="button">Next item</button><button id="rotate-button" type="button">Rotate</button><button id="exit-button" type="button">Exit AR</button></div>
+            </div>
+            <p class="helper">The 2D/3D plan and AR session use separate coordinate frames. Plan placements are not silently aligned to WebXR poses.</p>
+          </section></div>
+</section>
+<section class="view" data-view="room">
+<div class="view-head"><div><h1>Room</h1><p>Set the room size, then mark doors and windows.</p></div></div>
+<div class="split even"><section class="card form-card">
+            <h2>Room dimensions</h2>
+            <div class="field-grid">
+              <label>Width (cm)<input id="room-width-input" type="number" value="320" min="50" max="3000"></label>
+              <label>Depth (cm)<input id="room-depth-input" type="number" value="400" min="50" max="3000"></label>
+              <label>Height (cm)<input id="room-height-input" type="number" value="250" min="50" max="1000"></label>
+            </div>
+            <p class="helper">Room origin is the floor centre. X and Z are on the floor; Y points up.</p>
+          </section>
+<section class="card form-card">
             <h2>Room openings</h2>
             <div class="field-grid">
               <label>Opening<select id="opening-type"><option value="door">Door</option><option value="window">Window</option></select></label>
@@ -80,58 +108,21 @@
             </div>
             <button id="add-opening-button" class="full" type="button">Add door / window marker</button>
             <p class="helper">Click a marker to remove it. Markers describe the plan; wall openings are not sensed by AR.</p>
-          </section>
-
-          <section class="card form-card">
-            <h2>Local layout helper</h2>
-            <label>Instruction<input id="assistant-command" type="text" placeholder="move selected left, rotate, or wall snap"></label>
-            <div class="button-row"><button id="run-command-button" type="button">Run command</button><button id="optimise-button" type="button">Suggest layout</button></div>
-            <p class="helper">Runs local geometry rules; no AI service or room-image analysis is connected.</p>
-          </section>
-        </aside>
-
-        <section class="plan-column">
-          <section class="card plan-card">
-            <div class="plan-toolbar">
-              <div><h2>Room layout</h2><p id="plan-summary" class="helper"></p></div>
-              <div class="button-row">
-                <button id="view-2d-button" class="selected" type="button">2D plan</button>
-                <button id="view-3d-button" type="button">3D view</button>
-                <label class="compact-check"><input id="grid-snap" type="checkbox" checked> 10 cm grid</label>
-              </div>
-            </div>
-            <div id="plan-2d-wrap"><svg id="room-plan-svg" role="img" aria-label="Top-down room plan"></svg></div>
-            <div id="plan-3d-wrap" hidden><div id="plan-preview-3d"></div><p class="helper">3D plan preview uses simple solid shapes; product models remain in the AR preview below.</p></div>
-            <div id="spatial-findings" class="findings" aria-live="polite"></div>
-          </section>
-
-          <section class="card layout-card">
-            <div class="plan-toolbar"><h2>Placed items</h2><div class="button-row"><button id="move-left" type="button">←</button><button id="move-up" type="button">↑</button><button id="move-down" type="button">↓</button><button id="move-right" type="button">→</button><button id="rotate-item" type="button">Rotate 15°</button><button id="group-items" type="button">Group selected</button><button id="ungroup-items" type="button">Ungroup</button><button id="wall-snap" type="button">Snap to wall</button><button id="remove-item" class="danger" type="button">Remove</button></div></div>
-            <ul id="placement-list" class="placement-list"></ul>
-          </section>
-
-          <section class="card social-card">
+          </section></div>
+</section>
+<section class="view" data-view="share">
+<div class="view-head"><div><h1>Save and share</h1><p>Keep a copy of your plan or send it to someone.</p></div></div>
+<div class="split even"><section class="card"><h2>Plan file</h2><p class="helper">Export a JSON file, or import one you saved earlier.</p><div class="button-row files"><button id="export-button" class="primary" type="button">Export JSON</button><button id="import-button" type="button">Import JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden><button id="share-button" type="button">Share plan</button></div></section>
+<section class="card social-card">
             <h2>Share and compare</h2>
             <p>Share a JSON plan through your device’s share sheet or copy its text. Collaboration is a file-based handoff; live multi-user editing needs a service.</p>
             <label>Design note<input id="design-note" type="text" maxlength="180" placeholder="What are you comparing?"></label>
             <button id="add-note-button" type="button">Add note to this session</button>
             <ul id="notes-list"></ul>
-          </section>
-
-          <section class="card product-card">
-            <h2>Furniture preview and AR</h2>
-            <p id="catalog-note">Demo catalogue: existing sample furniture only. Pricing, availability and purchasing are not connected.</p>
-            <div id="preview"></div>
-            <button id="start-button" class="primary" type="button">Start AR preview</button>
-            <div id="ar-controls" hidden>
-              <p id="ar-hint">Point at the floor; tap the ring to place the selected item.</p>
-              <div class="ar-buttons"><button id="keep-button" type="button">Keep</button><button id="switch-button" type="button">Next item</button><button id="rotate-button" type="button">Rotate</button><button id="exit-button" type="button">Exit AR</button></div>
-            </div>
-            <p class="helper">The 2D/3D plan and AR session use separate coordinate frames. Plan placements are not silently aligned to WebXR poses.</p>
-          </section>
-        </section>
-      </div>
-    </section>
+          </section></div>
+</section>
+</div>
+</section>
   </main>
 
   <script type="importmap">
