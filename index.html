@@ -17,40 +17,40 @@
     <section id="home-screen" class="welcome card">
       <h1>Make room for what matters.</h1>
       <p>Build a room layout, check furniture spacing, and open the existing WebXR preview when your device supports it.</p>
+      <ol class="how"><li><strong>Enter your room size</strong><span>In step 1, type the width, depth and height in centimetres. Add doors and windows if you want them on the drawing.</span></li><li><strong>Add furniture</strong><span>In step 2, choose a piece, set its size and press “Add to room plan”.</span></li><li><strong>Arrange it</strong><span>In step 3, drag pieces on the drawing. Messages under it tell you about overlaps and tight gaps.</span></li><li><strong>Save your work</strong><span>In step 4, export a file. The plan is not saved automatically, so export before you close the page.</span></li></ol>
       <button id="next-button" class="primary">Start a room plan</button>
     </section>
 
     <section id="setup-screen" hidden>
-<nav class="tabs" aria-label="Sections"><label><input type="radio" name="view" id="v-plan" checked><span>Plan</span></label><label><input type="radio" name="view" id="v-furniture"><span>Furniture</span></label><label><input type="radio" name="view" id="v-room"><span>Room</span></label><label><input type="radio" name="view" id="v-share"><span>Save and share</span></label></nav>
+<nav class="tabs" aria-label="Steps"><label><input type="radio" name="view" id="v-room" checked><span>1. Room</span></label><label><input type="radio" name="view" id="v-furniture"><span>2. Furniture</span></label><label><input type="radio" name="view" id="v-plan"><span>3. Arrange</span></label><label><input type="radio" name="view" id="v-share"><span>4. Save</span></label><label><input type="radio" name="view" id="v-guide"><span>Help</span></label></nav>
 <div class="views">
-<section class="view" data-view="plan">
-<div class="view-head"><div><h1>Your plan</h1><p>Drag pieces to arrange them. Spacing checks appear under the drawing.</p></div><div class="button-row"><button id="undo-button" type="button" title="Undo">Undo</button><button id="redo-button" type="button" title="Redo">Redo</button></div></div>
-<div class="split plan-split"><section class="card plan-card">
-            <div class="plan-toolbar">
-              <div><h2>Room layout</h2><p id="plan-summary" class="helper"></p></div>
-              <div class="button-row">
-                <button id="view-2d-button" class="selected" type="button">2D plan</button>
-                <button id="view-3d-button" type="button">3D view</button>
-                <label class="compact-check"><input id="grid-snap" type="checkbox" checked> 10 cm grid</label>
-              </div>
+<section class="view" data-view="room">
+<div class="view-head"><div><h1>How big is your room?</h1><p>Your drawing is made to these measurements.</p></div></div>
+<div class="split even"><section class="card form-card">
+            <h2>Room dimensions</h2>
+            <div class="field-grid">
+              <label>Width (cm)<input id="room-width-input" type="number" value="320" min="50" max="3000"></label>
+              <label>Depth (cm)<input id="room-depth-input" type="number" value="400" min="50" max="3000"></label>
+              <label>Height (cm)<input id="room-height-input" type="number" value="250" min="50" max="1000"></label>
             </div>
-            <div id="plan-2d-wrap"><svg id="room-plan-svg" role="img" aria-label="Top-down room plan"></svg></div>
-            <div id="plan-3d-wrap" hidden><div id="plan-preview-3d"></div><p class="helper">3D plan preview uses simple solid shapes; product models remain in the AR preview below.</p></div>
-            <div id="spatial-findings" class="findings" aria-live="polite"></div>
-          </section>
-<div class="stack"><section class="card layout-card">
-            <div class="plan-toolbar"><h2>Placed items</h2><div class="button-row"><button id="move-left" type="button">←</button><button id="move-up" type="button">↑</button><button id="move-down" type="button">↓</button><button id="move-right" type="button">→</button><button id="rotate-item" type="button">Rotate 15°</button><button id="group-items" type="button">Group selected</button><button id="ungroup-items" type="button">Ungroup</button><button id="wall-snap" type="button">Snap to wall</button><button id="remove-item" class="danger" type="button">Remove</button></div></div>
-            <ul id="placement-list" class="placement-list"></ul>
+            <p class="helper">Room origin is the floor centre. X and Z are on the floor; Y points up.</p>
           </section>
 <section class="card form-card">
-            <h2>Local layout helper</h2>
-            <label>Instruction<input id="assistant-command" type="text" placeholder="move selected left, rotate, or wall snap"></label>
-            <div class="button-row"><button id="run-command-button" type="button">Run command</button><button id="optimise-button" type="button">Suggest layout</button></div>
-            <p class="helper">Runs local geometry rules; no AI service or room-image analysis is connected.</p>
-          </section></div></div>
+            <h2>Room openings</h2>
+            <div class="field-grid">
+              <label>Opening<select id="opening-type"><option value="door">Door</option><option value="window">Window</option></select></label>
+              <label>Wall<select id="opening-wall"><option value="north">North</option><option value="south">South</option><option value="east">East</option><option value="west">West</option></select></label>
+              <label>Width cm<input id="opening-width" type="number" value="90" min="20" max="500"></label>
+              <label>Height cm<input id="opening-height" type="number" value="210" min="20" max="500"></label>
+              <label>Offset from centre cm<input id="opening-offset" type="number" value="0" min="-1500" max="1500"></label>
+            </div>
+            <button id="add-opening-button" class="full" type="button">Add door / window marker</button>
+            <p class="helper">Click a marker to remove it. Markers describe the plan; wall openings are not sensed by AR.</p>
+          </section></div>
+<div class="next"><label class="next-button" for="v-furniture">Next: add furniture</label></div>
 </section>
 <section class="view" data-view="furniture">
-<div class="view-head"><div><h1>Furniture</h1><p>Pick a piece, set its size and finish, then preview it.</p></div></div>
+<div class="view-head"><div><h1>What goes in it?</h1><p>Choose a piece and press “Add to room plan”. It appears on the drawing in step 3.</p></div></div>
 <div class="split"><section class="card form-card">
             <h2>Furniture catalogue</h2>
             <label>Piece<select id="item-select">
@@ -85,33 +85,37 @@
             </div>
             <p class="helper">The 2D/3D plan and AR session use separate coordinate frames. Plan placements are not silently aligned to WebXR poses.</p>
           </section></div>
+<div class="next"><label class="next-button" for="v-plan">Next: arrange your room</label></div>
 </section>
-<section class="view" data-view="room">
-<div class="view-head"><div><h1>Room</h1><p>Set the room size, then mark doors and windows.</p></div></div>
-<div class="split even"><section class="card form-card">
-            <h2>Room dimensions</h2>
-            <div class="field-grid">
-              <label>Width (cm)<input id="room-width-input" type="number" value="320" min="50" max="3000"></label>
-              <label>Depth (cm)<input id="room-depth-input" type="number" value="400" min="50" max="3000"></label>
-              <label>Height (cm)<input id="room-height-input" type="number" value="250" min="50" max="1000"></label>
+<section class="view" data-view="plan">
+<div class="view-head"><div><h1>Arrange your room</h1><p>Drag a piece to move it. Select it to rotate, group or remove it. Undo reverses a change.</p></div><div class="button-row"><button id="undo-button" type="button" title="Undo">Undo</button><button id="redo-button" type="button" title="Redo">Redo</button></div></div>
+<div class="split plan-split"><section class="card plan-card">
+            <div class="plan-toolbar">
+              <div><h2>Room layout</h2><p id="plan-summary" class="helper"></p></div>
+              <div class="button-row">
+                <button id="view-2d-button" class="selected" type="button">2D plan</button>
+                <button id="view-3d-button" type="button">3D view</button>
+                <label class="compact-check"><input id="grid-snap" type="checkbox" checked> 10 cm grid</label>
+              </div>
             </div>
-            <p class="helper">Room origin is the floor centre. X and Z are on the floor; Y points up.</p>
+            <div id="plan-2d-wrap"><svg id="room-plan-svg" role="img" aria-label="Top-down room plan"></svg></div>
+            <div id="plan-3d-wrap" hidden><div id="plan-preview-3d"></div><p class="helper">3D plan preview uses simple solid shapes; product models remain in the AR preview below.</p></div>
+            <div id="spatial-findings" class="findings" aria-live="polite"></div>
+          </section>
+<div class="stack"><section class="card layout-card">
+            <div class="plan-toolbar"><h2>Placed items</h2><div class="button-row"><button id="move-left" type="button">←</button><button id="move-up" type="button">↑</button><button id="move-down" type="button">↓</button><button id="move-right" type="button">→</button><button id="rotate-item" type="button">Rotate 15°</button><button id="group-items" type="button">Group selected</button><button id="ungroup-items" type="button">Ungroup</button><button id="wall-snap" type="button">Snap to wall</button><button id="remove-item" class="danger" type="button">Remove</button></div></div>
+            <ul id="placement-list" class="placement-list"></ul>
           </section>
 <section class="card form-card">
-            <h2>Room openings</h2>
-            <div class="field-grid">
-              <label>Opening<select id="opening-type"><option value="door">Door</option><option value="window">Window</option></select></label>
-              <label>Wall<select id="opening-wall"><option value="north">North</option><option value="south">South</option><option value="east">East</option><option value="west">West</option></select></label>
-              <label>Width cm<input id="opening-width" type="number" value="90" min="20" max="500"></label>
-              <label>Height cm<input id="opening-height" type="number" value="210" min="20" max="500"></label>
-              <label>Offset from centre cm<input id="opening-offset" type="number" value="0" min="-1500" max="1500"></label>
-            </div>
-            <button id="add-opening-button" class="full" type="button">Add door / window marker</button>
-            <p class="helper">Click a marker to remove it. Markers describe the plan; wall openings are not sensed by AR.</p>
-          </section></div>
+            <h2>Local layout helper</h2>
+            <label>Instruction<input id="assistant-command" type="text" placeholder="move selected left, rotate, or wall snap"></label>
+            <div class="button-row"><button id="run-command-button" type="button">Run command</button><button id="optimise-button" type="button">Suggest layout</button></div>
+            <p class="helper">Runs local geometry rules; no AI service or room-image analysis is connected.</p>
+          </section></div></div>
+<div class="next"><label class="next-button" for="v-share">Next: save your plan</label></div>
 </section>
 <section class="view" data-view="share">
-<div class="view-head"><div><h1>Save and share</h1><p>Keep a copy of your plan or send it to someone.</p></div></div>
+<div class="view-head"><div><h1>Keep your plan</h1><p>Export downloads a file that you can import here later.</p></div></div>
 <div class="split even"><section class="card"><h2>Plan file</h2><p class="helper">Export a JSON file, or import one you saved earlier.</p><div class="button-row files"><button id="export-button" class="primary" type="button">Export JSON</button><button id="import-button" type="button">Import JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden><button id="share-button" type="button">Share plan</button></div></section>
 <section class="card social-card">
             <h2>Share and compare</h2>
@@ -119,7 +123,12 @@
             <label>Design note<input id="design-note" type="text" maxlength="180" placeholder="What are you comparing?"></label>
             <button id="add-note-button" type="button">Add note to this session</button>
             <ul id="notes-list"></ul>
-          </section></div>
+          </section><section class="view" data-view="guide">
+<div class="view-head"><div><h1>Help</h1><p>What to do, and what you get.</p></div></div>
+<div class="split even"><section class="card"><ol class="how"><li><strong>Enter your room size</strong><span>In step 1, type the width, depth and height in centimetres. Add doors and windows if you want them on the drawing.</span></li><li><strong>Add furniture</strong><span>In step 2, choose a piece, set its size and press “Add to room plan”.</span></li><li><strong>Arrange it</strong><span>In step 3, drag pieces on the drawing. Messages under it tell you about overlaps and tight gaps.</span></li><li><strong>Save your work</strong><span>In step 4, export a file. The plan is not saved automatically, so export before you close the page.</span></li></ol></section><dl class="card"><dt>Suggest layout</dt><dd>Rearranges pieces using simple spacing rules.</dd><dt>Run command</dt><dd>Type an instruction such as “rotate” or “wall snap” for the selected piece.</dd><dt>Snap to wall</dt><dd>Moves the selected piece against a wall.</dd><dt>Group selected</dt><dd>Keeps selected pieces together.</dd><dt>Start AR preview</dt><dd>Shows furniture through your camera, on phones that support AR. AR positions are separate from your drawing.</dd></dl></div>
+<div class="next"><label class="next-button" for="v-room">Go to step 1</label></div>
+</section>
+</div>
 </section>
 </div>
 </section>

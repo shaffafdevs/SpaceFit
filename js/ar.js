@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-// 1. scene, camera, renderer
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('white');
 
@@ -16,7 +15,6 @@ document.getElementById('preview').appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight('white', 'gray', 2.5));
 
-// 2. the table (sizes in metres)
 const table = new THREE.Group();
 scene.add(table);
 
@@ -36,9 +34,8 @@ addBox(0.05, 0.71, 0.05, 0.455, 0.355, -0.255, 'black');
 addBox(0.05, 0.71, 0.05, -0.455, 0.355, -0.255, 'black');
 
 
-renderer.setAnimationLoop(() => renderer.render(scene, camera)); // preview
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
 
-// 3. the ring that shows where the table will go
 const ring = new THREE.Mesh(
   new THREE.RingGeometry(0.08, 0.12, 32).rotateX(-Math.PI / 2),
   new THREE.MeshBasicMaterial({ color: 'white' })
@@ -47,7 +44,6 @@ ring.matrixAutoUpdate = false;
 ring.visible = false;
 scene.add(ring);
 
-// 4. AR
 const button = document.getElementById('start-button');
 const status = document.getElementById('status-message');
 const controls = document.getElementById('ar-controls');
@@ -59,7 +55,7 @@ let activeSession = null;
 // stop button taps from also moving the table
 rotateButton.addEventListener('beforexrselect', (event) => event.preventDefault());
 exitButton.addEventListener('beforexrselect', (event) => event.preventDefault());
-rotateButton.addEventListener('click', () => table.rotation.y += Math.PI / 4); // 45°
+rotateButton.addEventListener('click', () => table.rotation.y += Math.PI / 4);
 button.addEventListener('click', async () => {
   button.disabled = true; // stops a second tap starting AR twice
 
@@ -134,7 +130,6 @@ exitButton.textContent = planes ? 'Exit (planes: ' + planes.size + ')' : 'Exit (
     }
   }
 });
-// group the table parts so we can hide them together
 const tableParts = new THREE.Group();
 tableParts.add(...table.children);
 table.add(tableParts);
@@ -143,7 +138,7 @@ const sun = new THREE.DirectionalLight('white', 1.5);
 sun.position.set(1, 3, 2);
 scene.add(sun);
 
-let chair; // empty until the download finishes
+let chair;
 new GLTFLoader().load(
   'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb',
   (file) => {
@@ -169,7 +164,7 @@ function resizeItem() {
     configured.depth / size.depth
   );
 }
-const models = {}; // extra downloaded furniture
+const models = {};
 function showItem() {
   tableParts.visible = itemSelect.value === 'table';
   if (chair) chair.visible = itemSelect.value === 'chair';
@@ -207,7 +202,7 @@ renderer.shadowMap.enabled = true;
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 });
-table.add(sun, sun.target); // the light travels with the furniture
+table.add(sun, sun.target);
 
 // an invisible floor that shows only shadows
 const floor = new THREE.Mesh(
@@ -221,7 +216,6 @@ function castShadows(object) {
   object.traverse((part) => { if (part.isMesh) part.castShadow = true; });
 }
 castShadows(tableParts);
-// one shared floor and light, so every item gets a shadow
 floor.geometry = new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2);
 scene.add(floor, sun, sun.target);
 sun.shadow.camera.updateProjectionMatrix();
