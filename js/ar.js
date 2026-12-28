@@ -50,10 +50,11 @@ scene.add(ring);
 // 4. AR
 const button = document.getElementById('start-button');
 const status = document.getElementById('status-message');
-button.textContent = 'Start AR v4';
 const controls = document.getElementById('ar-controls');
 const rotateButton = document.getElementById('rotate-button');
 const exitButton = document.getElementById('exit-button');
+const keptCopies = [];
+let activeSession = null;
 
 // stop button taps from also moving the table
 rotateButton.addEventListener('beforexrselect', (event) => event.preventDefault());
@@ -63,14 +64,30 @@ button.addEventListener('click', async () => {
   button.disabled = true; // stops a second tap starting AR twice
 
   try {
+    if (!navigator.xr) throw new Error('WebXR is unavailable in this browser. The non-AR preview is still available.');
     const session = await navigator.xr.requestSession('immersive-ar', {
   requiredFeatures: ['hit-test'],
   optionalFeatures: ['dom-overlay', 'plane-detection'],
   domOverlay: { root: controls },
 });
+    activeSession = session;
 controls.hidden = false;
 exitButton.onclick = () => session.end();
-    session.addEventListener('end', () => location.reload());
+    session.addEventListener('end', () => {
+      activeSession = null;
+      controls.hidden = true;
+      ring.visible = false;
+      for (const copy of keptCopies.splice(0)) scene.remove(copy);
+      table.visible = true;
+      table.position.set(0, 0, 0);
+      table.rotation.set(0, 0, 0);
+      lightAt(table.position);
+      scene.background = new THREE.Color('white');
+      renderer.setAnimationLoop(() => renderer.render(scene, camera));
+      button.disabled = false;
+      button.textContent = 'Start AR preview';
+      status.textContent = 'AR ended. Your room plan is still available; session placements were cleared.';
+    });
     scene.background = null;
     table.visible = false;
     await renderer.xr.setSession(session);
@@ -106,6 +123,15 @@ exitButton.textContent = planes ? 'Exit (planes: ' + planes.size + ')' : 'Exit (
     });
   } catch (error) {
     status.textContent = 'Error: ' + error.message;
+    button.disabled = false;
+    controls.hidden = true;
+    scene.background = new THREE.Color('white');
+    table.visible = true;
+    if (activeSession) {
+      const session = activeSession;
+      activeSession = null;
+      try { await session.end(); } catch { /* session may already have ended */ }
+    }
   }
 });
 // group the table parts so we can hide them together
@@ -131,43 +157,51 @@ new GLTFLoader().load(
   () => { document.getElementById('loading-message').textContent = 'Chair could not load. Check your internet.'; }
 );
 
-// real sizes in cm
-const SIZES = {
-  table: { width: 100, depth: 60, height: 75 },
-  chair: { width: 83, depth: 57, height: 69 },
-  sofa: { width: 219, depth: 103, height: 79 },
-pouf: { width: 61, depth: 61, height: 20 },
-};
-
 const itemSelect = document.getElementById('item-select');
-const widthInput = document.getElementById('width-input');
-const depthInput = document.getElementById('depth-input');
-const heightInput = document.getElementById('height-input');
 
 function resizeItem() {
-  const size = SIZES[itemSelect.value];
+  const size = window.spaceFitState?.baseDimensions;
+  const configured = window.spaceFitState?.selectedFurniture?.dimensions;
+  if (!size || !configured) return;
   table.scale.set(
-    (widthInput.value || size.width) / size.width,
-    (heightInput.value || size.height) / size.height,
-    (depthInput.value || size.depth) / size.depth
+    configured.width / size.width,
+    configured.height / size.height,
+    configured.depth / size.depth
   );
 }
 const models = {}; // extra downloaded furniture
 function showItem() {
-  const size = SIZES[itemSelect.value];
-  widthInput.value = size.width;
-  depthInput.value = size.depth;
-  heightInput.value = size.height;
   tableParts.visible = itemSelect.value === 'table';
   if (chair) chair.visible = itemSelect.value === 'chair';
   for (const name in models) models[name].visible = itemSelect.value === name;
   resizeItem();
+  applySelectedFinish();
+}
+
+function applySelectedFinish() {
+  const color = window.spaceFitState?.selectedFurniture?.options?.color;
+  if (!color) return;
+  const paint = (target, value) => target?.traverse((part) => {
+    if (!part.isMesh) return;
+    for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
+      if (material?.color) material.color.set(value);
+    }
+  });
+  if (itemSelect.value === 'table') {
+    const component = window.spaceFitState?.selectedFurniture?.options?.component ?? 'all';
+    tableParts.children.forEach((part, index) => paint(part, index === 0 ? '#cd853f' : '#000000'));
+    const selected = component === 'tabletop' ? tableParts.children.slice(0, 1)
+      : component === 'legs' ? tableParts.children.slice(1)
+        : tableParts.children;
+    for (const part of selected) paint(part, color);
+    return;
+  }
+  const target = itemSelect.value === 'chair' ? chair : models[itemSelect.value];
+  paint(target, color);
 }
 
 itemSelect.addEventListener('change', showItem);
-widthInput.addEventListener('input', resizeItem);
-depthInput.addEventListener('input', resizeItem);
-heightInput.addEventListener('input', resizeItem);
+window.addEventListener('spacefit:configurationchange', showItem);
 showItem();
 renderer.shadowMap.enabled = true;
 sun.castShadow = true;
@@ -206,17 +240,19 @@ switchButton.addEventListener('beforexrselect', (event) => event.preventDefault(
 // Keep: leave a copy here, then place another
 keepButton.addEventListener('click', () => {
   if (!table.visible) return;
-  scene.add(table.clone());
+  const copy = table.clone();
+  keptCopies.push(copy);
+  scene.add(copy);
   table.visible = false;
 });
 
 switchButton.addEventListener('click', () => {
-  const names = Object.keys(SIZES);
-itemSelect.value = names[(names.indexOf(itemSelect.value) + 1) % names.length];
+  const names = ['table', 'chair', 'sofa', 'pouf'];
+  itemSelect.value = names[(names.indexOf(itemSelect.value) + 1) % names.length];
+  itemSelect.dispatchEvent(new Event('change', { bubbles: true }));
   showItem();
 });
-function addModel(name, folder, width, depth, height) {
-  SIZES[name] = { width, depth, height };
+function addModel(name, folder) {
   const url = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/'
     + folder + '/glTF-Binary/' + folder + '.glb';
 
@@ -228,5 +264,5 @@ function addModel(name, folder, width, depth, height) {
   });
 }
 
-addModel('sofa', 'GlamVelvetSofa', 219, 103, 79);
-addModel('pouf', 'SpecularSilkPouf', 61, 61, 20);
+addModel('sofa', 'GlamVelvetSofa');
+addModel('pouf', 'SpecularSilkPouf');
